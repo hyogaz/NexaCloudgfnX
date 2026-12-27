@@ -172,7 +172,7 @@ jobs:
           "$BT/aapt2" dump badging "$APK" > badging.txt
           head -5 badging.txt
           grep -q "package: name='dev.nexacloud.gfnx' versionCode='212' versionName='2.1.2'" badging.txt
-          grep -q "sdkVersion:'24'" badging.txt
+          grep -q "minSdkVersion:'24'" badging.txt
           ABIS="$(unzip -l "$APK" | grep -oE 'lib/[^/]+' | sort -u || true)"
           echo "ABIs no APK:"; echo "$ABIS"
           echo "$ABIS" | grep -q 'lib/arm64-v8a'
