@@ -14,6 +14,9 @@ name: Release v2.1.2
 # 2026-12-29T00:50Z (2026-12-28 21:35-21:50 America/Sao_Paulo).
 # Se expirar antes de commitar/rodar, re-subir os arquivos e trocar
 # as URLs abaixo (hashes nao mudam se o arquivo for o mesmo).
+# Fonte Android re-subida em 2026-12-27 apos correcao JVM target
+# (compileOptions/kotlin jvmTarget alinhados em 21); essa URL expira
+# 2026-12-29T01:24Z, as demais na janela acima.
 # Sem segredos: so o token automatico do Actions.
 # Idempotente: re-rodar substitui assets de mesmo nome (--clobber)
 # e reedita titulo/notas como Latest. Atencao: o APK e assinado com
@@ -42,7 +45,7 @@ env:
   LINUX_APPIMAGE_URL: "https://muse.ai/files/1296667110206185/1495517859460182/3v9c68tuj51ht0bh4e14m4sl/NexaCloudgfnX-2.1.2-x86_64.AppImage"
   WINDOWS_ZIP_URL: "https://muse.ai/files/1296667110206185/4884068188528311/a00psc1ygvggslkfvzka6tds/NexaCloudgfnX-2.1.2-windows-x64-portable.zip"
   FONTE_DESKTOP_URL: "https://muse.ai/files/1296667110206185/1044962941344418/cf9l1fz2ag5ls3y90752s42a/NexaCloudgfnX-2.1.2-fonte.tar.gz"
-  FONTE_ANDROID_URL: "https://muse.ai/files/1296667110206185/1531188419076295/qda56sgsq7qu3hsn76qzcx5k/NexaCloud-Android-2.1.2-fonte.tar.gz"
+  FONTE_ANDROID_URL: "https://muse.ai/files/1296667110206185/1224956653342758/9mer1jdw65vu6xirpmcglcu2/NexaCloud-Android-2.1.2-fonte.tar.gz"
   BANNER_URL: "https://muse.ai/files/1296667110206185/1705064207671461/ycih0yh2zf7xgc2c0r2l4sgd/banner-github-2.1.2.png"
   PREVIEW_CONJUNTA_URL: "https://muse.ai/files/1296667110206185/29895269086769142/ej9vt570sh6ud37p8sln4gve/preview-conjunta-2.1.2-desenhada.png"
   PREVIEW_ANDROID_URL: "https://muse.ai/files/1296667110206185/1911717553342310/apogqp3hr0cjmbek78hi1ous/preview-android-2.1.2-desenhada.png"
@@ -50,7 +53,7 @@ env:
   LINUX_APPIMAGE_SHA256: "fa2470032650a7a8154e557242baae1167c579d4db98cec591cbbdec156dbcdb"
   WINDOWS_ZIP_SHA256: "7f00ef2bb740c3b753d2bdc40bb3655f25781966108247834911acc18497304d"
   FONTE_DESKTOP_SHA256: "dc85d2034a494ccb8f74cacaabb45f51e6fb9b8fb2d5704c2278a3d38155f2ca"
-  FONTE_ANDROID_SHA256: "74b8c57842ad14bb4ab4a0e11b2eff7b3f44b880b9e3718fa7e0ac1e6bf6d60e"
+  FONTE_ANDROID_SHA256: "700c208eeae8a077524b0a3acf438e7e86fba1afbc133a5900e55364790ac9dc"
   BANNER_SHA256: "94bf1b5afa72ad8481fd5570dccd098f13dcb0b2271bfcac69d66344f0ada458"
   PREVIEW_CONJUNTA_SHA256: "5035b2f58efad4cd470b343fa9388d5a585b1bc306416b76b16a6f33462e116a"
   PREVIEW_ANDROID_SHA256: "dcba516fbb36d37937000a09ee0d71fd2b579931bad9e5c8e2670f2940c00b78"
