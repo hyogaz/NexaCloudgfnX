@@ -53,9 +53,9 @@ env:
   VERSION_CODE: "214"
   # URLs temporarias dos assets: preenchidas apos o upload (validade ~48h;
   # anotar expires_at aqui ao subir; nao commitar/rodar com placeholder)
-  LINUX_APPIMAGE_URL: "https://muse.ai/files/1296667110206185/1059422879753604/mb889op9ljypa9z1vydc953r/NexaCloudgfnX-2.1.4-x86_64.AppImage"
-  WINDOWS_ZIP_URL: "https://muse.ai/files/1296667110206185/1195014469633722/0m23ocwljjpm3t7qlv0bwmkn/NexaCloudgfnX-2.1.4-windows-x64-portable.zip"
-  FONTE_DESKTOP_URL: "https://muse.ai/files/1296667110206185/1647182523311814/3q1sw5al8b3m1kw0x3furilf/NexaCloudgfnX-2.1.4-fonte.tar.gz"
+  LINUX_APPIMAGE_URL: "https://muse.ai/files/1296667110206185/1883773755989365/vtgtx0oa2yfdsygqgmj8acf2/NexaCloudgfnX-2.1.4-x86_64.AppImage"
+  WINDOWS_ZIP_URL: "https://muse.ai/files/1296667110206185/1719202269787648/gcce9som61a3hsajj2lz76e4/NexaCloudgfnX-2.1.4-windows-x64-portable.zip"
+  FONTE_DESKTOP_URL: "https://muse.ai/files/1296667110206185/1195495569913189/w1wh5imeik0bfsg026ywmver/NexaCloudgfnX-2.1.4-fonte.tar.gz"
   FONTE_ANDROID_URL: "https://muse.ai/files/1296667110206185/1902711847428976/fhtjitkohllqadjlpf0vhnv8/NexaCloud-Android-2.1.4-fonte.tar.gz"
   BANNER_URL: "https://muse.ai/files/1296667110206185/1805166777244226/qbhzgi7sj1zohsec3nvn7n7u/banner-github-2.1.4.png"
   PREVIEW_CONJUNTA_URL: "https://muse.ai/files/1296667110206185/2394464481114318/3xln0vsjt8mw09lrof8seqi6/preview-conjunta-2.1.4-desenhada.png"
@@ -63,9 +63,9 @@ env:
   # SHA-256 conferidos localmente antes do upload (64 hex minusculo).
   # Imagens 2.1.4 ja geradas: hash real abaixo (recalcular se regenerar).
   # Desktop/Android: preenchidas apos os assets existirem e serem upados.
-  LINUX_APPIMAGE_SHA256: "621e5aa72fed3c2823ea3cc1645c9aff5e8e9662065773a8b87063ae24b5e759"
-  WINDOWS_ZIP_SHA256: "c7c85c5d52177fd4b7cc18b96d71f6548c6231ffae5a5625d8ed75da7a0b5dc3"
-  FONTE_DESKTOP_SHA256: "15fd5fb969d41ec9592beaad64652b294f67268b02746458680d227481401bd0"
+  LINUX_APPIMAGE_SHA256: "c1f78e4f38eba80405b77da9014ea48165411e95ccd8870ba068f48191d62bc4"
+  WINDOWS_ZIP_SHA256: "63f1164868cacf5c1306fa86fa59bb51f1050327cfc5ebf9443a81f785e71a5e"
+  FONTE_DESKTOP_SHA256: "f4366a97f1f767a7d721a6743325249fad483029e21ba84a04c70ed817c6e691"
   FONTE_ANDROID_SHA256: "eb74a0a093fe98d91a142f73a9386fe887091637cec9325a97b1d184f8a9bb0a"
   BANNER_SHA256: "51adb8554e4b78bf5236cc272370fd52156a74f6f6d3ef6d39df6756102bcaa6"
   PREVIEW_CONJUNTA_SHA256: "7f97645964265c0b4eaf179737a9a15c25140359427944fe12f481c64d9becea"
