@@ -18,11 +18,11 @@ Login e assinatura são os oficiais da NVIDIA; sem afiliação com a NVIDIA e se
 
 | Plataforma | Arquivo | Como usar |
 |---|---|---|
-| Linux x86_64 | `NexaCloudgfnX-2.1.4-x86_64.AppImage` (PREENCHER_TAMANHO_APPIMAGE bytes) | `chmod +x` e executar (comando abaixo) |
-| Windows x64 | `NexaCloudgfnX-2.1.4-windows-x64-portable.zip` (PREENCHER_TAMANHO_ZIP_WINDOWS bytes) | extrair e abrir `bin\NexaCloudgfnX.exe` (sem assinatura digital; o SmartScreen pode avisar) |
-| Android | `NexaCloud-Android-2.1.4.apk` (minSdk 24, versionCode PREENCHER_VERSION_CODE, assinatura debug do CI) | sideload; não é release da Play Store |
-| Fonte desktop | `NexaCloudgfnX-2.1.4-fonte.tar.gz` (PREENCHER_TAMANHO_FONTE_DESKTOP bytes) | créditos/licenças em `THIRD_PARTY_NOTICES` |
-| Fonte Android | `NexaCloud-Android-2.1.4-fonte.tar.gz` (PREENCHER_TAMANHO_FONTE_ANDROID bytes, SHA-256 `PREENCHER_SHA256_FONTE_ANDROID`) | fonte exata compilada no CI, sem keystore; inclui jar/.so oficiais do Discord Social SDK |
+| Linux x86_64 | `NexaCloudgfnX-2.1.4-x86_64.AppImage` (99236344 bytes) | `chmod +x` e executar (comando abaixo) |
+| Windows x64 | `NexaCloudgfnX-2.1.4-windows-x64-portable.zip` (74795905 bytes) | extrair e abrir `bin\NexaCloudgfnX.exe` (sem assinatura digital; o SmartScreen pode avisar) |
+| Android | `NexaCloud-Android-2.1.4.apk` (minSdk 24, versionCode 214, assinatura debug do CI) | sideload; não é release da Play Store |
+| Fonte desktop | `NexaCloudgfnX-2.1.4-fonte.tar.gz` (39333549 bytes) | créditos/licenças em `THIRD_PARTY_NOTICES` |
+| Fonte Android | `NexaCloud-Android-2.1.4-fonte.tar.gz` (33386154 bytes, SHA-256 `6890a6ca05e44ecf83d81b6ee69dbd8969a2a824e0777676978cc244e00fa547`) | fonte exata compilada no CI, sem keystore; inclui jar/.so oficiais do Discord Social SDK |
 | Hashes | `SHA256SUMS.txt` | `sha256sum -c SHA256SUMS.txt` |
 
 ```fish
@@ -34,9 +34,9 @@ Feche OpenNOW/NexaCloudgfnX antigo antes de abrir (instância única).
 
 ## Correções da 2.1.4
 
-- **Desktop (Linux + Windows) — seletor corrigido:** PREENCHER_DETALHE_SELETOR_DESKTOP (preencher do relatório da correção antes de publicar).
-- **Desktop (Linux + Windows) — login corrigido:** PREENCHER_DETALHE_LOGIN_DESKTOP (preencher do relatório da correção antes de publicar; login/assinatura oficiais da NVIDIA).
-- **Android — 720p padrão:** o stream abre em 720p (1280×720) por padrão. PREENCHER_COMPORTAMENTO_720P (confirmar: escolha manual/automático continuam? quem já tinha resolução salva mantém ou migra?). Sem ganho de FPS/ping prometido; prova em celular real pendente na preparação.
+- **Desktop (Linux + Windows) — seletor corrigido:** seletor de contas não reabre sobre o menu e usuário logado não fica preso (preencher do relatório da correção antes de publicar).
+- **Desktop (Linux + Windows) — login corrigido:** provedor NVIDIA padrão quando descoberta vem vazia (preencher do relatório da correção antes de publicar; login/assinatura oficiais da NVIDIA).
+- **Android — 720p padrão:** o stream abre em 720p (1280×720) por padrão. Perfil novo/reset 1280x720@60; resoluções selecionáveis e escolha salva preservada. (confirmar: escolha manual/automático continuam? quem já tinha resolução salva mantém ou migra?). Sem ganho de FPS/ping prometido; prova em celular real pendente na preparação.
 
 ## O que tem
 
