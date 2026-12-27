@@ -111,6 +111,21 @@ jobs:
             echo "ndk.dir=$ANDROID_HOME/ndk/26.3.11579264"
           } > "$PROJECT_DIR/local.properties"
           cat "$PROJECT_DIR/local.properties"
+          # build_nvst.py escolhe o MAIOR CMake do SDK se CMAKE nao
+          # estiver setado; runners trazem CMake 4.1.2 preinstalado,
+          # que recusa o opus vendorizado (cmake_minimum_required
+          # < 3.5). Forca o 3.22.1 instalado acima p/ todos os
+          # passos seguintes (buildNvst le a env CMAKE primeiro).
+          CMAKE_BIN="$ANDROID_HOME/cmake/3.22.1/bin/cmake"
+          test -x "$CMAKE_BIN"
+          "$CMAKE_BIN" --version | head -1 | grep -q '3\.22\.1'
+          {
+            echo "CMAKE=$CMAKE_BIN"
+            # cinto e suspensorio: se algum CMake >= 4 for usado,
+            # aceita projetos com minimum < 3.5 (opus vendorizado)
+            echo "CMAKE_POLICY_VERSION_MINIMUM=3.5"
+          } >> "$GITHUB_ENV"
+          echo "CMAKE forcado: $CMAKE_BIN"
 
       - name: Rust — targets Android (NVST)
         run: |
@@ -124,8 +139,19 @@ jobs:
 
       - name: Testes unitarios + assembleDebug
         working-directory: ${{ env.PROJECT_DIR }}
+        env:
+          CMAKE_POLICY_VERSION_MINIMUM: "3.5"
         run: |
           set -euo pipefail
+          # redundante de proposito (tambem vai via GITHUB_ENV):
+          # buildNvst -> build_nvst.py -> cargo/audiopus_sys usa
+          # CMAKE; sem isto ele pega o CMake 4.1.2 do runner e o
+          # opus vendorizado (< 3.5) quebra o configure
+          export CMAKE="$ANDROID_HOME/cmake/3.22.1/bin/cmake"
+          export CMAKE_POLICY_VERSION_MINIMUM=3.5
+          test -x "$CMAKE"
+          "$CMAKE" --version | head -1
+          "$CMAKE" --version | head -1 | grep -q '3\.22\.1'
           chmod +x gradlew
           ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug
 
