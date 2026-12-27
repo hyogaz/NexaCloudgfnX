@@ -1,0 +1,269 @@
+name: Release v2.1.2
+
+# Release conjunta NexaCloudgfnX v2.1.2 (Linux + Windows + Android),
+# final (Latest), 9 assets. O APK Android NAO vem pronto: o job
+# "android" baixa a fonte Android da URL temporaria abaixo, compila
+# no proprio GitHub Actions (JDK 21, SDK 37.1, NDK r26d, Rust),
+# roda os testes unitarios, verifica assinatura/badging/ABIs e so
+# entao o job "publish" (needs: android) baixa os assets desktop
+# das URLs temporarias, gera o SHA256SUMS final incluindo o APK
+# compilado e publica. Se o Android falhar, nada e publicado.
+#
+# URLs temporarias (armazenamento Muse; qualquer pessoa com o link
+# acessa ate expirar): expiram entre 2026-12-29T00:35Z e
+# 2026-12-29T00:50Z (2026-12-28 21:35-21:50 America/Sao_Paulo).
+# Se expirar antes de commitar/rodar, re-subir os arquivos e trocar
+# as URLs abaixo (hashes nao mudam se o arquivo for o mesmo).
+# Sem segredos: so o token automatico do Actions.
+# Idempotente: re-rodar substitui assets de mesmo nome (--clobber)
+# e reedita titulo/notas como Latest. Atencao: o APK e assinado com
+# a chave debug gerada no runner, entao re-rodar gera assinatura
+# diferente da anterior (hash novo no SHA256SUMS).
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/release-v2.1.2.yml"
+      - ".github/release-notes-v2.1.2.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-v2.1.2
+  cancel-in-progress: false
+
+env:
+  TAG: v2.1.2
+  TITLE: "NexaCloudgfnX 2.1.2 — Resolução automática (Linux + Windows + Android)"
+  # URLs temporarias (validade no comentario do topo)
+  LINUX_APPIMAGE_URL: "https://muse.ai/files/1296667110206185/1495517859460182/3v9c68tuj51ht0bh4e14m4sl/NexaCloudgfnX-2.1.2-x86_64.AppImage"
+  WINDOWS_ZIP_URL: "https://muse.ai/files/1296667110206185/4884068188528311/a00psc1ygvggslkfvzka6tds/NexaCloudgfnX-2.1.2-windows-x64-portable.zip"
+  FONTE_DESKTOP_URL: "https://muse.ai/files/1296667110206185/1044962941344418/cf9l1fz2ag5ls3y90752s42a/NexaCloudgfnX-2.1.2-fonte.tar.gz"
+  FONTE_ANDROID_URL: "https://muse.ai/files/1296667110206185/1531188419076295/qda56sgsq7qu3hsn76qzcx5k/NexaCloud-Android-2.1.2-fonte.tar.gz"
+  BANNER_URL: "https://muse.ai/files/1296667110206185/1705064207671461/ycih0yh2zf7xgc2c0r2l4sgd/banner-github-2.1.2.png"
+  PREVIEW_CONJUNTA_URL: "https://muse.ai/files/1296667110206185/29895269086769142/ej9vt570sh6ud37p8sln4gve/preview-conjunta-2.1.2-desenhada.png"
+  PREVIEW_ANDROID_URL: "https://muse.ai/files/1296667110206185/1911717553342310/apogqp3hr0cjmbek78hi1ous/preview-android-2.1.2-desenhada.png"
+  # SHA-256 conferidos localmente antes do upload
+  LINUX_APPIMAGE_SHA256: "fa2470032650a7a8154e557242baae1167c579d4db98cec591cbbdec156dbcdb"
+  WINDOWS_ZIP_SHA256: "7f00ef2bb740c3b753d2bdc40bb3655f25781966108247834911acc18497304d"
+  FONTE_DESKTOP_SHA256: "dc85d2034a494ccb8f74cacaabb45f51e6fb9b8fb2d5704c2278a3d38155f2ca"
+  FONTE_ANDROID_SHA256: "74b8c57842ad14bb4ab4a0e11b2eff7b3f44b880b9e3718fa7e0ac1e6bf6d60e"
+  BANNER_SHA256: "94bf1b5afa72ad8481fd5570dccd098f13dcb0b2271bfcac69d66344f0ada458"
+  PREVIEW_CONJUNTA_SHA256: "5035b2f58efad4cd470b343fa9388d5a585b1bc306416b76b16a6f33462e116a"
+  PREVIEW_ANDROID_SHA256: "dcba516fbb36d37937000a09ee0d71fd2b579931bad9e5c8e2670f2940c00b78"
+
+jobs:
+  android:
+    name: Android 2.1.2 (compilar e verificar APK)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Guarda — nenhum placeholder pode restar
+        run: |
+          set -euo pipefail
+          # padrao montado em pedacos p/ nao casar com esta propria linha
+          if grep -nE 'PLACE''HOLDER_|PREEN''CHER_' \
+              .github/workflows/release-v2.1.2.yml \
+              .github/release-notes-v2.1.2.md; then
+            echo "::error::placeholders ainda presentes no workflow/notas"
+            exit 1
+          fi
+
+      - name: Baixar e conferir a fonte Android 2.1.2
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -o NexaCloud-Android-2.1.2-fonte.tar.gz "$FONTE_ANDROID_URL"
+          echo "$FONTE_ANDROID_SHA256  NexaCloud-Android-2.1.2-fonte.tar.gz" | sha256sum -c -
+          mkdir -p android-src
+          tar -xzf NexaCloud-Android-2.1.2-fonte.tar.gz -C android-src
+          # localiza o projeto Gradle (gradlew) sem assumir o layout do tar
+          GRADLEW="$(find android-src -maxdepth 4 -name gradlew -type f | head -1)"
+          test -n "$GRADLEW"
+          PROJECT_DIR="$(dirname "$GRADLEW")"
+          echo "Projeto Android em: $PROJECT_DIR"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          ls -la "$PROJECT_DIR"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Android SDK 37.1 + build-tools 37.0.0 + NDK r26d + CMake 3.22.1
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" \
+            "platforms;android-37.1" \
+            "build-tools;37.0.0" \
+            "cmake;3.22.1" \
+            "ndk;26.3.11579264"
+          # a fonte traz local.properties da maquina de origem; aponta
+          # pro SDK/NDK deste runner
+          {
+            echo "sdk.dir=$ANDROID_HOME"
+            echo "ndk.dir=$ANDROID_HOME/ndk/26.3.11579264"
+          } > "$PROJECT_DIR/local.properties"
+          cat "$PROJECT_DIR/local.properties"
+
+      - name: Rust — targets Android (NVST)
+        run: |
+          set -euo pipefail
+          rustup target add \
+            aarch64-linux-android \
+            armv7-linux-androideabi \
+            x86_64-linux-android \
+            i686-linux-android
+          rustc --version
+
+      - name: Testes unitarios + assembleDebug
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug
+
+      - name: Verificar APK (apksigner, badging, ABIs) e renomear
+        run: |
+          set -euo pipefail
+          APK="$(find "$PROJECT_DIR/app/build/outputs/apk" -name '*.apk' | sort | head -1)"
+          test -n "$APK"
+          echo "APK gerado: $APK"
+          mkdir -p out
+          cp "$APK" out/NexaCloud-Android-2.1.2.apk
+          APK=out/NexaCloud-Android-2.1.2.apk
+          BT="$ANDROID_HOME/build-tools/37.0.0"
+          "$BT/apksigner" verify --verbose --print-certs "$APK" | tee apksigner.txt
+          "$BT/aapt2" dump badging "$APK" > badging.txt
+          head -5 badging.txt
+          grep -q "package: name='dev.nexacloud.gfnx' versionCode='212' versionName='2.1.2'" badging.txt
+          grep -q "sdkVersion:'24'" badging.txt
+          ABIS="$(unzip -l "$APK" | grep -oE 'lib/[^/]+' | sort -u || true)"
+          echo "ABIs no APK:"; echo "$ABIS"
+          echo "$ABIS" | grep -q 'lib/arm64-v8a'
+          SIZE="$(stat -c%s "$APK")"
+          SHA="$(sha256sum "$APK" | cut -d' ' -f1)"
+          {
+            echo "arquivo: NexaCloud-Android-2.1.2.apk"
+            echo "tamanho_bytes: $SIZE"
+            echo "sha256: $SHA"
+            echo "assinatura: debug (chave gerada no runner do GitHub Actions)"
+            echo "--- badging (primeiras linhas) ---"
+            head -5 badging.txt
+            echo "--- ABIs ---"
+            echo "$ABIS"
+            echo "--- apksigner (resumo) ---"
+            grep -E 'Verified using|Signer #1 certificate DN|Signer #1 certificate SHA-256' apksigner.txt || true
+          } > out/android-build-info.txt
+          cat out/android-build-info.txt
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk-2.1.2
+          path: out/
+          if-no-files-found: error
+
+  publish:
+    name: Publicar release v2.1.2 (Latest, 9 assets)
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-apk-2.1.2
+          path: android-artifact
+
+      - name: Baixar assets desktop/fonte/imagens e conferir hashes
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          curl -fL --retry 3 -o assets/NexaCloudgfnX-2.1.2-x86_64.AppImage "$LINUX_APPIMAGE_URL"
+          curl -fL --retry 3 -o assets/NexaCloudgfnX-2.1.2-windows-x64-portable.zip "$WINDOWS_ZIP_URL"
+          curl -fL --retry 3 -o assets/NexaCloudgfnX-2.1.2-fonte.tar.gz "$FONTE_DESKTOP_URL"
+          curl -fL --retry 3 -o assets/NexaCloud-Android-2.1.2-fonte.tar.gz "$FONTE_ANDROID_URL"
+          curl -fL --retry 3 -o assets/banner-github-2.1.2.png "$BANNER_URL"
+          curl -fL --retry 3 -o assets/preview-conjunta-2.1.2-desenhada.png "$PREVIEW_CONJUNTA_URL"
+          curl -fL --retry 3 -o assets/preview-android-2.1.2-desenhada.png "$PREVIEW_ANDROID_URL"
+          cp android-artifact/NexaCloud-Android-2.1.2.apk assets/
+          test -s android-artifact/android-build-info.txt
+          cd assets
+          {
+            echo "$LINUX_APPIMAGE_SHA256  NexaCloudgfnX-2.1.2-x86_64.AppImage"
+            echo "$WINDOWS_ZIP_SHA256  NexaCloudgfnX-2.1.2-windows-x64-portable.zip"
+            echo "$FONTE_DESKTOP_SHA256  NexaCloudgfnX-2.1.2-fonte.tar.gz"
+            echo "$FONTE_ANDROID_SHA256  NexaCloud-Android-2.1.2-fonte.tar.gz"
+            echo "$BANNER_SHA256  banner-github-2.1.2.png"
+            echo "$PREVIEW_CONJUNTA_SHA256  preview-conjunta-2.1.2-desenhada.png"
+            echo "$PREVIEW_ANDROID_SHA256  preview-android-2.1.2-desenhada.png"
+          } | sha256sum -c -
+          ls -la
+
+      - name: Gerar SHA256SUMS final (8 arquivos, incluindo o APK) e notas finais
+        run: |
+          set -euo pipefail
+          cd assets
+          sha256sum \
+            NexaCloudgfnX-2.1.2-x86_64.AppImage \
+            NexaCloudgfnX-2.1.2-windows-x64-portable.zip \
+            NexaCloud-Android-2.1.2.apk \
+            NexaCloudgfnX-2.1.2-fonte.tar.gz \
+            NexaCloud-Android-2.1.2-fonte.tar.gz \
+            banner-github-2.1.2.png \
+            preview-conjunta-2.1.2-desenhada.png \
+            preview-android-2.1.2-desenhada.png \
+            > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          test "$(ls -1 | wc -l)" -eq 9
+          cd ..
+          # notas publicadas = notas do repo + dados reais do APK do CI
+          cp .github/release-notes-v2.1.2.md release-notes-final.md
+          {
+            echo ""
+            echo "## APK Android gerado neste CI (dados reais)"
+            echo ""
+            echo '```text'
+            cat android-artifact/android-build-info.txt
+            echo '```'
+          } >> release-notes-final.md
+          cat release-notes-final.md
+
+      - name: Publicar/atualizar v2.1.2 (idempotente, Latest)
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber assets/*
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "$TITLE" \
+              --notes-file release-notes-final.md \
+              --prerelease=false \
+              --latest
+          else
+            gh release create "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --latest \
+              --title "$TITLE" \
+              --notes-file release-notes-final.md \
+              assets/*
+          fi
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --json name,isPrerelease,url,assets \
+            --jq '{name,isPrerelease,url,assets:[.assets[]|{name,size}]}'
+          COUNT="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets | length')"
+          PRE="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isPrerelease --jq '.isPrerelease')"
+          echo "assets=$COUNT prerelease=$PRE"
+          test "$COUNT" -eq 9
+          test "$PRE" = "false"
