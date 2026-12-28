@@ -22,7 +22,7 @@ Login e assinatura são os oficiais da NVIDIA; sem afiliação com a NVIDIA e se
 | Windows x64 | `NexaCloudgfnX-2.1.6-windows-x64-portable.zip` (74808634 bytes) | extrair e abrir `bin\NexaCloudgfnX.exe` (sem assinatura digital; o SmartScreen pode avisar) |
 | Android | `NexaCloud-Android-2.1.6.apk` (minSdk 24, versionCode 216, assinatura debug do CI) | sideload; não é release da Play Store |
 | Fonte desktop | `NexaCloudgfnX-2.1.6-fonte.tar.gz` (39352791 bytes) | créditos/licenças em `THIRD_PARTY_NOTICES` |
-| Fonte Android | `NexaCloud-Android-2.1.6-fonte.tar.gz` (33402513 bytes, SHA-256 `4b229f9a2e5c323d52052f2a07310ff03340b40db598c94735d8c5f42ebe4dd6`) | fonte exata compilada no CI, sem keystore; inclui jar/.so oficiais do Discord Social SDK |
+| Fonte Android | `NexaCloud-Android-2.1.6-fonte.tar.gz` (33402442 bytes, SHA-256 `8b1121b2da2bf6ddef03c3e3ccb6e037930351739b091cfc58ec17b411dbceab`) | fonte exata compilada no CI, sem keystore; inclui jar/.so oficiais do Discord Social SDK |
 | Hashes | `SHA256SUMS.txt` | `sha256sum -c SHA256SUMS.txt` |
 
 ```fish
