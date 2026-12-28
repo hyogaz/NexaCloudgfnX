@@ -1,4 +1,4 @@
-![Banner desenhado do NexaCloudgfnX 2.1.5 — não é screenshot](imagens/banner-github-2.1.5.png)
+![Banner desenhado do NexaCloudgfnX 2.1.6 — não é screenshot](imagens/banner-github-2.1.6.png)
 
 # NexaCloudgfnX
 
@@ -6,38 +6,39 @@ Cliente **GeForce NOW** não oficial para **Linux, Windows e Android**, tema pre
 
 Login e assinatura são os oficiais da NVIDIA; sem afiliação com a NVIDIA e sem trava artificial nossa — os limites são os da sua conta/plano/região.
 
-## Versão atual: 2.1.5 — jitter/frame pacing anti-engasgo
+## Versão atual: 2.1.6 — só codecs
 
-> **Estado honesto:** release conjunta de correções sobre a 2.1.4, focada em **jitter e cadência de apresentação** (o engasgo quando o ping oscila, ex.: 80→150 ms). No desktop, o caminho legacy/software ganha relógio de apresentação (playout clock) em vez de apresentar frame na chegada; no Android, reorder/NACK passam a respeitar o RTT real medido. Nenhum ganho de FPS ou de ping é prometido: os ~80–88 ms Brasil→Flórida são piso de distância, e o efeito real só vale medido em hardware real (HD 3000/celular), reteste que continua sendo a prova que falta. Detalhes e limites nas notas da release v2.1.5.
+> **Estado honesto:** release conjunta **só de codecs, conservadora** sobre a 2.1.5. **Android:** adaptação de codec/rede conservadora com fallback **H.264/720p** (AV1/HEVC só com decoder de hardware verificado; se o decode não acompanha, o codec é rebaixado pras próximas sessões até o piso H.264 — nunca troca de codec no meio da sessão). **Desktop:** só bump de versão + telemetria de recuperação **NACK/IDR** (`recoveryCounters`); nenhum codec, bitrate, resolução ou caminho de conectar/streamar mudou. **Sem tema de cor novo** (preto/roxo da linha 2.1.x mantido) e sem mexer em login, streamer, SmartRouter, touch ou Discord RPC; as correções de jitter da 2.1.5 continuam valendo. Nenhum ganho de FPS ou de ping é prometido: codec mais eficiente não encurta a distância Brasil→Flórida (~80–88 ms de piso), e o efeito real só vale medido em hardware real (HD 3000/celular), reteste que continua sendo a prova que falta. Detalhes e limites nas notas da release v2.1.6.
 
-![Prévia conjunta desenhada da 2.1.5 — não é screenshot](imagens/preview-conjunta-2.1.5-desenhada.png)
+![Prévia conjunta desenhada da 2.1.6 — não é screenshot](imagens/preview-conjunta-2.1.6-desenhada.png)
 
 *Prévia desenhada e rotulada, não é screenshot. O mesmo vale para o banner acima e para a prévia Android abaixo.*
 
-### Downloads (release v2.1.5)
+### Downloads (release v2.1.6)
 
 | Plataforma | Arquivo | Como usar |
 |---|---|---|
-| Linux x86_64 | `NexaCloudgfnX-2.1.5-x86_64.AppImage` (99244536 bytes) | `chmod +x` e executar (comando abaixo) |
-| Windows x64 | `NexaCloudgfnX-2.1.5-windows-x64-portable.zip` (74805891 bytes) | extrair e abrir `bin\NexaCloudgfnX.exe` (sem assinatura digital; o SmartScreen pode avisar) |
-| Android | `NexaCloud-Android-2.1.5.apk` (minSdk 24, versionCode 215, assinatura debug do CI) | sideload; não é release da Play Store |
-| Fonte desktop | `NexaCloudgfnX-2.1.5-fonte.tar.gz` (39351604 bytes) | créditos/licenças em `THIRD_PARTY_NOTICES` |
-| Fonte Android | `NexaCloud-Android-2.1.5-fonte.tar.gz` (33386755 bytes, SHA-256 `79daf4d8078c6d83c2f0c741d3b009ba32a50c5db3e5672a4b6295b9b2b2769b`) | fonte exata compilada no CI, sem keystore; inclui jar/.so oficiais do Discord Social SDK |
+| Linux x86_64 | `NexaCloudgfnX-2.1.6-x86_64.AppImage` (99473912 bytes) | `chmod +x` e executar (comando abaixo) |
+| Windows x64 | `NexaCloudgfnX-2.1.6-windows-x64-portable.zip` (74808634 bytes) | extrair e abrir `bin\NexaCloudgfnX.exe` (sem assinatura digital; o SmartScreen pode avisar) |
+| Android | `NexaCloud-Android-2.1.6.apk` (minSdk 24, versionCode 216, assinatura debug do CI) | sideload; não é release da Play Store |
+| Fonte desktop | `NexaCloudgfnX-2.1.6-fonte.tar.gz` (39352791 bytes) | créditos/licenças em `THIRD_PARTY_NOTICES` |
+| Fonte Android | `NexaCloud-Android-2.1.6-fonte.tar.gz` (33402513 bytes, SHA-256 `4b229f9a2e5c323d52052f2a07310ff03340b40db598c94735d8c5f42ebe4dd6`) | fonte exata compilada no CI, sem keystore; inclui jar/.so oficiais do Discord Social SDK |
 | Hashes | `SHA256SUMS.txt` | `sha256sum -c SHA256SUMS.txt` |
 
 ```fish
-chmod +x NexaCloudgfnX-2.1.5-x86_64.AppImage
-./NexaCloudgfnX-2.1.5-x86_64.AppImage
+chmod +x NexaCloudgfnX-2.1.6-x86_64.AppImage
+./NexaCloudgfnX-2.1.6-x86_64.AppImage
 ```
 
 Feche OpenNOW/NexaCloudgfnX antigo antes de abrir (instância única).
 
-## Correções da 2.1.5 (jitter)
+## O que muda na 2.1.6 (só codecs)
 
-- **Desktop legacy/software (HD 3000) — playout clock:** frame decodificado não é mais apresentado na chegada nem descartado pro mais novo; a fila de apresentação respeita um relógio de cadência (deadline por intervalo de tela), com descarte só do frame velho demais e sem burst de recuperação depois de spike. Custo: até ~1 frame de buffer no caminho legacy, em troca de cadência estável.
-- **Desktop — medição de jitter honesta:** amostragem na entrada da fila (frame descartado também conta) e spike não zera mais o histórico do pacer; SmartRouter recomenda buffer a partir do jitter medido da sessão, sem aplicar recomendação tirada de probe via proxy.
-- **Android — reorder/NACK pelo RTT real:** deadline de reorder e tentativas de NACK espaçadas pelo RTT medido (antes: tentativas esgotadas em ~9 ms e expiração em 52 ms, antes de qualquer retransmissão poder voltar num RTT de 80–88 ms). 720p padrão, codecs low-latency, touch e RPC da 2.1.4 preservados.
-- **Sem promessa de ping menor:** jitter tratado é o do cliente (cadência/recuperação); o piso de distância Brasil→Flórida (~80–88 ms) não muda, e spike de rede continua existindo — a correção é não transformar spike em freeze longo nem em judder.
+- **Android — adaptação conservadora:** teto de bitrate inicial limitado a ~70% do throughput de download **medido** no teste de rede existente (sem medição fresca, o perfil configurado fica intacto; nenhum probe roda durante a sessão).
+- **Android — degradação com histerese:** jitter/perda sustentados primeiro baixam o teto de bitrate, depois armam a resolução dinâmica do servidor (resolução degrada antes do FPS) e por fim o piso de bitrate; a recuperação sobe um nível por vez após sequência limpa mais longa. Resolução dinâmica **não** é padrão — só é armada sob degradação sustentada ou quando a medição pré-sessão prova que o teto não cabe na rede.
+- **Android — fallback de codec H.264/720p:** AV1/HEVC só com decoder de hardware verificado; se o tempo de decode estoura o orçamento de frame de forma sustentada (com rede limpa), o codec é rebaixado pras próximas sessões (AV1 → HEVC verificado → **H.264**, que nunca é rebaixado), com piso **H.264/720p**. Codec nunca troca no meio da sessão e 720p continua o padrão de perfil novo/reset, sem rebaixar perfil salvo.
+- **Desktop — só bump + telemetria NACK/IDR:** contadores cumulativos de recuperação no transporte NVST (`nackReportsSent`, `nackPacketsRequested`, `nackOverflows`, `keyframeRequestsSent`, `rfiSent`, `rfiDroppedFrames`, `idrBackstops`) expostos como `recoveryCounters` na telemetria (null quando o transporte não publica — nunca inventado). Nenhuma decisão de recuperação lê esses contadores; login/streamer, reorder/NACK de 90 ms, pacing, presenter legacy HD 3000, SmartRouter/SmartBitrate, gravação e RPC intactos. Na HD 3000 o caminho continua H.264, sem exigir Vulkan.
+- **Sem promessa de ping menor:** codec/adaptação melhores rendem imagem por bit e decode mais leve onde o hardware ajuda; o piso de distância (~80–88 ms Brasil→Flórida) e spike de rede continuam existindo.
 
 ## O que tem
 
@@ -48,7 +49,7 @@ Feche OpenNOW/NexaCloudgfnX antigo antes de abrir (instância única).
 - **Gravação instantânea** no desktop (Ctrl+G/F12) em qualquer preset, "gravou, salvou" sem pós-transcode, inclusive se a sessão acabar no meio.
 - **Android nativo** (fork do OpenNOW Android): streaming nativo em 720p por padrão, touch multitouch em jogos com suporte, gamepad virtual completo com triggers analógicos, aba Nexa com SmartRouter + Discord e perfil de performance pelos codecs reais do aparelho.
 
-![Prévia Android desenhada — não é screenshot de aparelho](imagens/preview-android-2.1.5-desenhada.png)
+![Prévia Android desenhada — não é screenshot de aparelho](imagens/preview-android-2.1.6-desenhada.png)
 
 ## Créditos e licenças
 
@@ -57,6 +58,6 @@ Feche OpenNOW/NexaCloudgfnX antigo antes de abrir (instância única).
 
 ## Estado e limitações
 
-- Na preparação da 2.1.5: imagens/README/notas/workflow prontos; CI do APK e reteste no hardware real pendentes — cadência/jitter em sessão GFN de verdade, HD 3000/Niri no CachyOS, Windows 11 real e celular (720p padrão, login/fila/stream/touch e presence). Sem ganho de FPS/ping declarado sem essa medição; se algo falhar no seu, manda o log.
+- Assets 2.1.6 integrados (AppImage/zip/fontes/imagens com tamanhos e hashes reais acima; fonte Android com `versionCode 216`/`versionName 2.1.6` conferidos dentro do tar); CI do APK e reteste no hardware real pendentes — codec/decode em sessão GFN de verdade, HD 3000/Niri no CachyOS, Windows 11 real e celular (720p padrão, login/fila/stream/touch e presence). Sem ganho de FPS/ping declarado sem essa medição; se algo falhar no seu, manda o log.
 - Algumas parcelas do Latency Analyzer aparecem como indisponíveis até o streamer medi-las.
 - No Android, o redirect `nexacloud://discord-callback` está registrado no Developer Portal do app. O APK é assinado com chave debug gerada no CI — troca de assinatura numa versão futura pode exigir desinstalar antes de atualizar.
