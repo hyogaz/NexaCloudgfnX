@@ -1,0 +1,459 @@
+name: Release v2.1.7
+
+# Release conjunta NexaCloudgfnX v2.1.7 (Linux + Windows + Android),
+# final (Latest), 9 assets. Desktop: delay/input/estatisticas
+# (legacy sem piso de 16 ms, NACK em paralelo com deadline de 90 ms,
+# coalescing de input desde 2 ms, stats em ready/paused/reconnecting
+# + linha NACK/IDR). Android: so bump 2.1.7 (versionCode 217),
+# comportamento identico ao da 2.1.6. Baseado no workflow v2.1.6
+# publicado: mesmos downloads, hashes e verificacoes, com cache
+# (Gradle/Cargo/SDK-NDK-CMake) e jobs em paralelo.
+#
+# Os 7 assets 2.1.7 foram subidos (remote-storage, links temporarios)
+# e as URLs/hashes do env abaixo sao os reais da 2.1.7. Links expiram
+# em 2026-12-31T20:28:28+00:00 (expires_at de cada upload em uploads-2.1.7.jsonl);
+# rodar o workflow antes disso ou re-subir e trocar as URLs.
+# versionCode 217 conferido no build.gradle.kts dentro do tar da
+# fonte Android (e versionName 2.1.7).
+# A guarda no inicio de cada job falha em segundos se restar qualquer
+# marcador, URL nao-https, hash nao-hex64 ou URL ainda apontando p/
+# asset da 2.1.6 (anti-publicar binario antigo com nome 2.1.7).
+#
+# Estrutura (paralelo):
+#   android  -- compila/testa/verifica o APK (cache Gradle/Cargo/SDK)
+#   desktop  -- baixa os 7 assets em paralelo e confere os hashes
+#   publish  -- needs [android, desktop]: re-confere hashes, gera
+#               SHA256SUMS (8 arquivos, incl. APK), publica Latest
+#               com 9 assets. Se qualquer job falhar, nada publica.
+#
+# Sem segredos: so o token automatico do Actions (contents: write
+# apenas no job publish). Idempotente: re-rodar substitui assets de
+# mesmo nome (--clobber) e reedita titulo/notas como Latest.
+# Atencao: APK assinado com a chave debug gerada no runner; re-rodar
+# gera assinatura diferente (hash novo no SHA256SUMS).
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/release-v2.1.7.yml"
+      - ".github/release-notes-v2.1.7.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-v2.1.7
+  cancel-in-progress: false
+
+env:
+  TAG: v2.1.7
+  TITLE: "NexaCloudgfnX 2.1.7 — Desktop: delay/input/estatisticas corrigidos; Android: so bump (Linux + Windows + Android)"
+  VERSION_NAME: "2.1.7"
+  # Conferido no build.gradle.kts dentro do tar da fonte Android:
+  VERSION_CODE: "217"
+  # 7 URLs reais dos uploads 2.1.7 (remote-storage);
+  # expires_at ate 2026-12-31T20:28:28+00:00 (detalhe por arquivo
+  # em uploads-2.1.7.jsonl). A guarda anti-URL-antiga segue ativa.
+  LINUX_APPIMAGE_URL: "https://muse.ai/files/1296667110206185/1362493382649161/ia3t7n0q2x3le4l866jxhlvt/NexaCloudgfnX-2.1.7-x86_64.AppImage"
+  WINDOWS_ZIP_URL: "https://muse.ai/files/1296667110206185/1874323377025516/5h4tjyrqevnyd8t9xjzejacb/NexaCloudgfnX-2.1.7-windows-x64-portable.zip"
+  FONTE_DESKTOP_URL: "https://muse.ai/files/1296667110206185/1749614193161293/6rs33lp7z5hlj3bwii9qpy13/NexaCloudgfnX-2.1.7-fonte.tar.gz"
+  FONTE_ANDROID_URL: "https://muse.ai/files/1296667110206185/1832071601423662/9hi2h0wbxn57cjqxpgzbvo40/NexaCloud-Android-2.1.7-fonte.tar.gz"
+  BANNER_URL: "https://muse.ai/files/1296667110206185/29805858402360272/9s7cp97nigu1pzr1tiiikf4f/banner-github-2.1.7.png"
+  PREVIEW_CONJUNTA_URL: "https://muse.ai/files/1296667110206185/1215938441104121/65cs0i7o6vifcvp163cvizro/preview-conjunta-2.1.7-desenhada.png"
+  PREVIEW_ANDROID_URL: "https://muse.ai/files/1296667110206185/1973454630037828/2a9cx59su4pf8eh8tqfzoahz/preview-android-2.1.7-desenhada.png"
+  # SHA-256 reais (64 hex minusculo) dos 7 assets 2.1.7 subidos:
+  # AppImage/zip/fontes/imagens conferidos com sha256sum -c local.
+  LINUX_APPIMAGE_SHA256: "83b95db756149c0e9a535fd15d6c4dabfa65e7c7dc6314e05fe69c981e1c80d8"
+  WINDOWS_ZIP_SHA256: "6bccb7448000c71f82001cb0e4049ea39777ac57bd968db4075597f2cdcefb36"
+  FONTE_DESKTOP_SHA256: "c1a26532e311a6e22072736aad728b7dbf3d2929e1e20fbd2dd2ec0d87ceef27"
+  FONTE_ANDROID_SHA256: "6423b35804019d0a54cbcf29a63734542b51589e04f57ea891fa3edced5e1565"
+  BANNER_SHA256: "80542bc5dae4fafa15ddbc1ca25752a318cef3384b15e4d389999a1d7c8f7103"
+  PREVIEW_CONJUNTA_SHA256: "159cdc3200212264aadad2b87043e89763f50e0e72db787bfa06d5253fb76250"
+  PREVIEW_ANDROID_SHA256: "ced2e670a66976f43fd23b17afe3a5e3f1b2261b3824bf88d3451a97ad882a47"
+
+jobs:
+  android:
+    name: Android 2.1.7 (compilar e verificar APK)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Guarda — nenhum placeholder pode restar
+        run: |
+          set -euo pipefail
+          # padrao montado em pedacos p/ nao casar com esta propria linha
+          test -f .github/release-notes-v2.1.7.md || {
+            echo "::error::falta .github/release-notes-v2.1.7.md"; exit 1; }
+          if grep -nE 'PLACE''HOLDER_|PREEN''CHER_' \
+              .github/workflows/release-v2.1.7.yml \
+              .github/release-notes-v2.1.7.md; then
+            echo "::error::placeholders ainda presentes no workflow/notas"
+            exit 1
+          fi
+          # anti-binario-antigo: URL de asset ainda da versao anterior
+          # ([.] evita a propria linha casar com o padrao)
+          if grep -nE '_URL:.*2[.]1[.]6' \
+              .github/workflows/release-v2.1.7.yml; then
+            echo "::error::URL de asset ainda da 2.1.6; integrador deve substituir pelas URLs 2.1.7"
+            exit 1
+          fi
+          # formato: URLs https, hashes hex64, versionCode numerico
+          for v in LINUX_APPIMAGE_URL WINDOWS_ZIP_URL FONTE_DESKTOP_URL \
+                   FONTE_ANDROID_URL BANNER_URL PREVIEW_CONJUNTA_URL \
+                   PREVIEW_ANDROID_URL; do
+            case "${!v}" in https://*) ;; *)
+              echo "::error::$v nao e URL https: ${!v}"; exit 1;; esac
+          done
+          for v in LINUX_APPIMAGE_SHA256 WINDOWS_ZIP_SHA256 \
+                   FONTE_DESKTOP_SHA256 FONTE_ANDROID_SHA256 BANNER_SHA256 \
+                   PREVIEW_CONJUNTA_SHA256 PREVIEW_ANDROID_SHA256; do
+            [[ "${!v}" =~ ^[0-9a-f]{64}$ ]] || {
+              echo "::error::$v nao e SHA-256 hex64"; exit 1; }
+          done
+          [[ "$VERSION_CODE" =~ ^[0-9]+$ ]] || {
+            echo "::error::VERSION_CODE nao numerico: $VERSION_CODE"; exit 1; }
+          echo "guarda OK: sem placeholders, formatos validos"
+
+      - name: Baixar e conferir a fonte Android 2.1.7
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -o NexaCloud-Android-2.1.7-fonte.tar.gz "$FONTE_ANDROID_URL"
+          echo "$FONTE_ANDROID_SHA256  NexaCloud-Android-2.1.7-fonte.tar.gz" | sha256sum -c -
+          mkdir -p android-src
+          tar -xzf NexaCloud-Android-2.1.7-fonte.tar.gz -C android-src
+          GRADLEW="$(find android-src -maxdepth 4 -name gradlew -type f | head -1)"
+          test -n "$GRADLEW"
+          PROJECT_DIR="$(dirname "$GRADLEW")"
+          echo "Projeto Android em: $PROJECT_DIR"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          ls -la "$PROJECT_DIR"
+
+      # ---- Caches (chaves derivadas da fonte baixada) ----
+      # Gradle: wrapper + caches de dependencias + build cache.
+      # A fonte nao esta no repo, por isso cache manual apos extrair
+      # (setup-java cache:gradle nao enxergaria os arquivos).
+      - name: Cache Gradle (wrapper + dependencias + build cache)
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-v1-${{ hashFiles('android-src/**/gradle-wrapper.properties', 'android-src/**/*.gradle', 'android-src/**/*.gradle.kts', 'android-src/**/libs.versions.toml') }}
+          restore-keys: |
+            gradle-v1-
+
+      # Cargo: registry/git (conteudo enderecavel, seguro reusar).
+      # NAO cacheia ~/.rustup: toolchain do runner flutua e cache
+      # velho poderia sombrear a versao nova; "rustup target add"
+      # continua rodando (rapido perto do build).
+      - name: Cache Cargo (registry + git)
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/registry/index
+            ~/.cargo/git/db
+          key: cargo-v1-${{ hashFiles('android-src/**/Cargo.lock') }}
+          restore-keys: |
+            cargo-v1-
+
+      # Target Rust/NVST: maior ganho potencial (4 ABIs), mas tambem
+      # o cache mais pesado. Cargo invalida sozinho se toolchain/
+      # fontes mudarem (fingerprint). Se estourar o limite de cache
+      # do repo (10 GB, com eviction) ou der problema, apagar este
+      # passo nao quebra nada: so volta a compilar do zero.
+      - name: Cache target Rust/NVST
+        uses: actions/cache@v4
+        with:
+          path: android-src/**/target
+          key: nvst-target-v1-${{ hashFiles('android-src/**/Cargo.lock') }}
+          restore-keys: |
+            nvst-target-v1-
+
+      # SDK/NDK/CMake: so os componentes instalados pelo passo
+      # seguinte (nao o SDK inteiro). Caminho literal do runner
+      # ubuntu (actions/cache nao expande $ANDROID_HOME); se o
+      # caminho mudar, o cache so nao acerta e o sdkmanager instala.
+      - name: Cache Android SDK 37.1 + build-tools + NDK r26d + CMake 3.22.1
+        uses: actions/cache@v4
+        with:
+          path: |
+            /usr/local/lib/android/sdk/platforms/android-37.1
+            /usr/local/lib/android/sdk/build-tools/37.0.0
+            /usr/local/lib/android/sdk/ndk/26.3.11579264
+            /usr/local/lib/android/sdk/cmake/3.22.1
+            /usr/local/lib/android/sdk/licenses
+          key: android-sdk-37.1-ndk26.3.11579264-cmake3.22.1-v1
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Android SDK 37.1 + build-tools 37.0.0 + NDK r26d + CMake 3.22.1 (so o que faltar)
+        run: |
+          set -euo pipefail
+          need=()
+          [ -d "$ANDROID_HOME/platforms/android-37.1" ] || need+=("platforms;android-37.1")
+          [ -d "$ANDROID_HOME/build-tools/37.0.0" ] || need+=("build-tools;37.0.0")
+          [ -d "$ANDROID_HOME/cmake/3.22.1" ] || need+=("cmake;3.22.1")
+          [ -d "$ANDROID_HOME/ndk/26.3.11579264" ] || need+=("ndk;26.3.11579264")
+          if [ "${#need[@]}" -gt 0 ]; then
+            SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+            yes | "$SDKMANAGER" --licenses >/dev/null || true
+            "$SDKMANAGER" "${need[@]}"
+          else
+            echo "cache do SDK completo: sdkmanager nao precisa rodar"
+          fi
+          {
+            echo "sdk.dir=$ANDROID_HOME"
+            echo "ndk.dir=$ANDROID_HOME/ndk/26.3.11579264"
+          } > "$PROJECT_DIR/local.properties"
+          cat "$PROJECT_DIR/local.properties"
+          # build_nvst.py escolhe o MAIOR CMake do SDK se CMAKE nao
+          # estiver setado; runners trazem CMake 4.1.2 preinstalado,
+          # que recusa o opus vendorizado (cmake_minimum_required
+          # < 3.5). Forca o 3.22.1 p/ todos os passos seguintes.
+          CMAKE_BIN="$ANDROID_HOME/cmake/3.22.1/bin/cmake"
+          test -x "$CMAKE_BIN"
+          "$CMAKE_BIN" --version | head -1 | grep -q '3\.22\.1'
+          {
+            echo "CMAKE=$CMAKE_BIN"
+            echo "CMAKE_POLICY_VERSION_MINIMUM=3.5"
+          } >> "$GITHUB_ENV"
+          echo "CMAKE forcado: $CMAKE_BIN"
+
+      - name: Rust — targets Android (NVST)
+        run: |
+          set -euo pipefail
+          rustup target add \
+            aarch64-linux-android \
+            armv7-linux-androideabi \
+            x86_64-linux-android \
+            i686-linux-android
+          rustc --version
+
+      - name: Testes unitarios + assembleDebug
+        working-directory: ${{ env.PROJECT_DIR }}
+        env:
+          CMAKE_POLICY_VERSION_MINIMUM: "3.5"
+          # heap maior que o padrao p/ o runner (16 GB); sem daemon
+          # continua valendo (processo unico de CI)
+          GRADLE_OPTS: "-Xmx4g -Dfile.encoding=UTF-8"
+        run: |
+          set -euo pipefail
+          export CMAKE="$ANDROID_HOME/cmake/3.22.1/bin/cmake"
+          export CMAKE_POLICY_VERSION_MINIMUM=3.5
+          test -x "$CMAKE"
+          "$CMAKE" --version | head -1
+          "$CMAKE" --version | head -1 | grep -q '3\.22\.1'
+          chmod +x gradlew
+          # --parallel: tarefas independentes em paralelo;
+          # --build-cache: usa o build cache restaurado acima.
+          # Sem configuration-cache de proposito (nao verificado
+          # neste projeto; risco de quebrar o build).
+          ./gradlew --no-daemon --parallel --build-cache \
+            :app:testDebugUnitTest :app:assembleDebug
+
+      - name: Verificar APK (apksigner, badging, ABIs) e renomear
+        run: |
+          set -euo pipefail
+          APK="$(find "$PROJECT_DIR/app/build/outputs/apk" -name '*.apk' | sort | head -1)"
+          test -n "$APK"
+          echo "APK gerado: $APK"
+          mkdir -p out
+          cp "$APK" out/NexaCloud-Android-2.1.7.apk
+          APK=out/NexaCloud-Android-2.1.7.apk
+          BT="$ANDROID_HOME/build-tools/37.0.0"
+          "$BT/apksigner" verify --verbose --print-certs "$APK" | tee apksigner.txt
+          "$BT/aapt2" dump badging "$APK" > badging.txt
+          head -5 badging.txt
+          grep -q "package: name='dev.nexacloud.gfnx' versionCode='$VERSION_CODE' versionName='$VERSION_NAME'" badging.txt
+          grep -q "minSdkVersion:'24'" badging.txt
+          ABIS="$(unzip -l "$APK" | grep -oE 'lib/[^/]+' | sort -u || true)"
+          echo "ABIs no APK:"; echo "$ABIS"
+          echo "$ABIS" | grep -q 'lib/arm64-v8a'
+          SIZE="$(stat -c%s "$APK")"
+          SHA="$(sha256sum "$APK" | cut -d' ' -f1)"
+          {
+            echo "arquivo: NexaCloud-Android-2.1.7.apk"
+            echo "tamanho_bytes: $SIZE"
+            echo "sha256: $SHA"
+            echo "assinatura: debug (chave gerada no runner do GitHub Actions)"
+            echo "--- badging (primeiras linhas) ---"
+            head -5 badging.txt
+            echo "--- ABIs ---"
+            echo "$ABIS"
+            echo "--- apksigner (resumo) ---"
+            grep -E 'Verified using|Signer #1 certificate DN|Signer #1 certificate SHA-256' apksigner.txt || true
+          } > out/android-build-info.txt
+          cat out/android-build-info.txt
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk-2.1.7
+          path: out/
+          if-no-files-found: error
+          # APK ja e comprimido: nivel 0 = upload mais rapido
+          compression-level: 0
+          retention-days: 1
+
+  desktop:
+    name: Assets desktop/fonte/imagens 2.1.7 (baixar e conferir hashes)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Guarda — nenhum placeholder pode restar
+        run: |
+          set -euo pipefail
+          test -f .github/release-notes-v2.1.7.md || {
+            echo "::error::falta .github/release-notes-v2.1.7.md"; exit 1; }
+          if grep -nE 'PLACE''HOLDER_|PREEN''CHER_' \
+              .github/workflows/release-v2.1.7.yml \
+              .github/release-notes-v2.1.7.md; then
+            echo "::error::placeholders ainda presentes no workflow/notas"
+            exit 1
+          fi
+          # anti-binario-antigo: URL de asset ainda da versao anterior
+          # ([.] evita a propria linha casar com o padrao)
+          if grep -nE '_URL:.*2[.]1[.]6' \
+              .github/workflows/release-v2.1.7.yml; then
+            echo "::error::URL de asset ainda da 2.1.6; integrador deve substituir pelas URLs 2.1.7"
+            exit 1
+          fi
+
+      - name: Baixar assets em paralelo e conferir hashes
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          dl() { curl -fL --retry 3 -o "assets/$1" "$2"; }
+          pids=()
+          dl NexaCloudgfnX-2.1.7-x86_64.AppImage "$LINUX_APPIMAGE_URL" & pids+=($!)
+          dl NexaCloudgfnX-2.1.7-windows-x64-portable.zip "$WINDOWS_ZIP_URL" & pids+=($!)
+          dl NexaCloudgfnX-2.1.7-fonte.tar.gz "$FONTE_DESKTOP_URL" & pids+=($!)
+          dl NexaCloud-Android-2.1.7-fonte.tar.gz "$FONTE_ANDROID_URL" & pids+=($!)
+          dl banner-github-2.1.7.png "$BANNER_URL" & pids+=($!)
+          dl preview-conjunta-2.1.7-desenhada.png "$PREVIEW_CONJUNTA_URL" & pids+=($!)
+          dl preview-android-2.1.7-desenhada.png "$PREVIEW_ANDROID_URL" & pids+=($!)
+          fail=0
+          for p in "${pids[@]}"; do wait "$p" || fail=1; done
+          test "$fail" -eq 0
+          cd assets
+          {
+            echo "$LINUX_APPIMAGE_SHA256  NexaCloudgfnX-2.1.7-x86_64.AppImage"
+            echo "$WINDOWS_ZIP_SHA256  NexaCloudgfnX-2.1.7-windows-x64-portable.zip"
+            echo "$FONTE_DESKTOP_SHA256  NexaCloudgfnX-2.1.7-fonte.tar.gz"
+            echo "$FONTE_ANDROID_SHA256  NexaCloud-Android-2.1.7-fonte.tar.gz"
+            echo "$BANNER_SHA256  banner-github-2.1.7.png"
+            echo "$PREVIEW_CONJUNTA_SHA256  preview-conjunta-2.1.7-desenhada.png"
+            echo "$PREVIEW_ANDROID_SHA256  preview-android-2.1.7-desenhada.png"
+          } | sha256sum -c -
+          ls -la
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-assets-2.1.7
+          path: assets/
+          if-no-files-found: error
+          # AppImage/zip/tar.gz/png ja comprimidos
+          compression-level: 0
+          retention-days: 1
+
+  publish:
+    name: Publicar release v2.1.7 (Latest, 9 assets)
+    needs: [android, desktop]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-apk-2.1.7
+          path: android-artifact
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop-assets-2.1.7
+          path: assets
+
+      - name: Re-conferir hashes apos transferencia e gerar SHA256SUMS final
+        run: |
+          set -euo pipefail
+          cp android-artifact/NexaCloud-Android-2.1.7.apk assets/
+          test -s android-artifact/android-build-info.txt
+          cd assets
+          # mesma conferencia da 2.1.5, repetida apos o artifact
+          # (barata, local) p/ nao enfraquecer a cadeia de hashes
+          {
+            echo "$LINUX_APPIMAGE_SHA256  NexaCloudgfnX-2.1.7-x86_64.AppImage"
+            echo "$WINDOWS_ZIP_SHA256  NexaCloudgfnX-2.1.7-windows-x64-portable.zip"
+            echo "$FONTE_DESKTOP_SHA256  NexaCloudgfnX-2.1.7-fonte.tar.gz"
+            echo "$FONTE_ANDROID_SHA256  NexaCloud-Android-2.1.7-fonte.tar.gz"
+            echo "$BANNER_SHA256  banner-github-2.1.7.png"
+            echo "$PREVIEW_CONJUNTA_SHA256  preview-conjunta-2.1.7-desenhada.png"
+            echo "$PREVIEW_ANDROID_SHA256  preview-android-2.1.7-desenhada.png"
+          } | sha256sum -c -
+          sha256sum \
+            NexaCloudgfnX-2.1.7-x86_64.AppImage \
+            NexaCloudgfnX-2.1.7-windows-x64-portable.zip \
+            NexaCloud-Android-2.1.7.apk \
+            NexaCloudgfnX-2.1.7-fonte.tar.gz \
+            NexaCloud-Android-2.1.7-fonte.tar.gz \
+            banner-github-2.1.7.png \
+            preview-conjunta-2.1.7-desenhada.png \
+            preview-android-2.1.7-desenhada.png \
+            > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          test "$(ls -1 | wc -l)" -eq 9
+          ls -la
+          cd ..
+          cp .github/release-notes-v2.1.7.md release-notes-final.md
+          {
+            echo ""
+            echo "## APK Android gerado neste CI (dados reais)"
+            echo ""
+            echo '```text'
+            cat android-artifact/android-build-info.txt
+            echo '```'
+          } >> release-notes-final.md
+          cat release-notes-final.md
+
+      - name: Publicar/atualizar v2.1.7 (idempotente, Latest)
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber assets/*
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "$TITLE" \
+              --notes-file release-notes-final.md \
+              --prerelease=false \
+              --latest
+          else
+            gh release create "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --latest \
+              --title "$TITLE" \
+              --notes-file release-notes-final.md \
+              assets/*
+          fi
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --json name,isPrerelease,url,assets \
+            --jq '{name,isPrerelease,url,assets:[.assets[]|{name,size}]}'
+          COUNT="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets | length')"
+          PRE="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isPrerelease --jq '.isPrerelease')"
+          echo "assets=$COUNT prerelease=$PRE"
+          test "$COUNT" -eq 9
+          test "$PRE" = "false"
